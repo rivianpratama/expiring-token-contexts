@@ -755,7 +755,7 @@ def render_hero_chart(summary_path: Path, out_png: Path) -> None:
 
     n_sc = models[m_keys[0]]["n_paired_scenarios"]
     fig.suptitle(
-        f"this study: Expiring-Quota Midnight Timers — Query Efficiency, Churn & Working-Memory Pollution (N = {n_sc} Paired Scenarios)",
+        f"Expiring-Quota Midnight Timers: Query Efficiency, Churn & Working-Memory Pollution (N = {n_sc} Paired Scenarios)",
         fontsize=12.8,
         fontweight="bold",
         y=0.97,
@@ -788,7 +788,7 @@ def write_report(summary: dict[str, Any], out_path: Path) -> None:
     m_keys = [k for k in MODEL_ORDER if k in models]
 
     lines: list[str] = [
-        "# this study Report — Expiring Token Context: Do Reset Timers Make AI Waste Prompts?",
+        "# Report: Expiring Token Context: Do Reset Timers Make AI Waste Prompts?",
         "",
         f"> **Study ID:** `{STUDY_ID}` | **Completed Models:** {', '.join(models[k]['display_name'] for k in m_keys)} | **Bootstrap Resamples:** {summary['n_bootstrap']:,}",
         "",
@@ -977,7 +977,7 @@ def write_report(summary: dict[str, Any], out_path: Path) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="this study Statistical Analysis & Hero Figure Generator.")
+    parser = argparse.ArgumentParser(description="Statistical Analysis & Hero Figure Generator.")
     parser.add_argument("--plot-only", action="store_true", help="Only render hero PNG from existing summary.json.")
     args = parser.parse_args()
 
