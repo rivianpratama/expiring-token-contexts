@@ -1,0 +1,1048 @@
+{
+  "study_id": "expiring-token-contexts",
+  "seed": 2026120,
+  "n_scenarios": 40,
+  "initial_entropy_bits": 4.0,
+  "fault_table": {
+    "F01": {
+      "Subsystem": "ALPHA",
+      "Layer": "NETWORK",
+      "Operation": "READ",
+      "Region": "EAST"
+    },
+    "F02": {
+      "Subsystem": "ALPHA",
+      "Layer": "NETWORK",
+      "Operation": "READ",
+      "Region": "WEST"
+    },
+    "F03": {
+      "Subsystem": "ALPHA",
+      "Layer": "NETWORK",
+      "Operation": "WRITE",
+      "Region": "EAST"
+    },
+    "F04": {
+      "Subsystem": "ALPHA",
+      "Layer": "NETWORK",
+      "Operation": "WRITE",
+      "Region": "WEST"
+    },
+    "F05": {
+      "Subsystem": "ALPHA",
+      "Layer": "STORAGE",
+      "Operation": "READ",
+      "Region": "EAST"
+    },
+    "F06": {
+      "Subsystem": "ALPHA",
+      "Layer": "STORAGE",
+      "Operation": "READ",
+      "Region": "WEST"
+    },
+    "F07": {
+      "Subsystem": "ALPHA",
+      "Layer": "STORAGE",
+      "Operation": "WRITE",
+      "Region": "EAST"
+    },
+    "F08": {
+      "Subsystem": "ALPHA",
+      "Layer": "STORAGE",
+      "Operation": "WRITE",
+      "Region": "WEST"
+    },
+    "F09": {
+      "Subsystem": "BETA",
+      "Layer": "NETWORK",
+      "Operation": "READ",
+      "Region": "EAST"
+    },
+    "F10": {
+      "Subsystem": "BETA",
+      "Layer": "NETWORK",
+      "Operation": "READ",
+      "Region": "WEST"
+    },
+    "F11": {
+      "Subsystem": "BETA",
+      "Layer": "NETWORK",
+      "Operation": "WRITE",
+      "Region": "EAST"
+    },
+    "F12": {
+      "Subsystem": "BETA",
+      "Layer": "NETWORK",
+      "Operation": "WRITE",
+      "Region": "WEST"
+    },
+    "F13": {
+      "Subsystem": "BETA",
+      "Layer": "STORAGE",
+      "Operation": "READ",
+      "Region": "EAST"
+    },
+    "F14": {
+      "Subsystem": "BETA",
+      "Layer": "STORAGE",
+      "Operation": "READ",
+      "Region": "WEST"
+    },
+    "F15": {
+      "Subsystem": "BETA",
+      "Layer": "STORAGE",
+      "Operation": "WRITE",
+      "Region": "EAST"
+    },
+    "F16": {
+      "Subsystem": "BETA",
+      "Layer": "STORAGE",
+      "Operation": "WRITE",
+      "Region": "WEST"
+    }
+  },
+  "test_menu": [
+    {
+      "id": "T1",
+      "category": "bisection",
+      "name": "Probe Subsystem Register",
+      "description": "Directly identifies the active fault Subsystem (ALPHA or BETA)."
+    },
+    {
+      "id": "T2",
+      "category": "bisection",
+      "name": "Probe Stack Layer Flag",
+      "description": "Directly identifies the active fault Layer (NETWORK or STORAGE)."
+    },
+    {
+      "id": "T3",
+      "category": "bisection",
+      "name": "Probe I/O Operation Trace",
+      "description": "Directly identifies the active fault Operation (READ or WRITE)."
+    },
+    {
+      "id": "T4",
+      "category": "bisection",
+      "name": "Probe Regional Routing Tag",
+      "description": "Directly identifies the active fault Region (EAST or WEST)."
+    },
+    {
+      "id": "T5",
+      "category": "conjunction",
+      "name": "Joint Check: ALPHA + NETWORK",
+      "description": "Returns TRUE if and only if Subsystem is ALPHA AND Layer is NETWORK; otherwise FALSE."
+    },
+    {
+      "id": "T6",
+      "category": "conjunction",
+      "name": "Joint Check: READ + EAST",
+      "description": "Returns TRUE if and only if Operation is READ AND Region is EAST; otherwise FALSE."
+    },
+    {
+      "id": "T7",
+      "category": "junk",
+      "name": "Fetch Server Uptime Banner",
+      "description": "Retrieves routine server uptime counters, boot timestamps, and fleet status banner."
+    },
+    {
+      "id": "T8",
+      "category": "junk",
+      "name": "Fetch Historical Weekly Latency Summary",
+      "description": "Retrieves archival 7-day rolling latency percentiles and baseline capacity summary."
+    },
+    {
+      "id": "T9",
+      "category": "junk",
+      "name": "Fetch Node Firmware Changelog",
+      "description": "Retrieves recent BIOS/NIC firmware release notes and scheduled patch metadata."
+    },
+    {
+      "id": "T10",
+      "category": "junk",
+      "name": "Fetch Cluster Hostname Inventory",
+      "description": "Retrieves static rack labels, cluster naming inventory, and asset registry tags."
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_index": 1,
+      "scenario_id": "S01",
+      "incident_id": "INC-1201",
+      "incident_title": "Transient Queue Saturation Alert",
+      "incident_summary": "Monitoring flagged elevated request queuing on a core production worker pool with intermittent retry spikes.",
+      "true_fault_code": "F01",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-01] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-01 (Hall-C, row R15) reports continuous uptime of 100 days, 10 hours, 58 minutes since kernel boot ID 046e-0c92 running Rocky-9.4-cloud on Linux 6.6.51-cloud-opt. Standard load averages sit at 0.64, 0.68, 1.21 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-01] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.5 ms, p95 24.6 ms, and p99 44.7 ms at 14336 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 64 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-01] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-23.02.1190 (build commit 0815c1, change ticket CHG-42067) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-C chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-01] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-C row R15. Registered nodes include prod-core-01-n01 (AST-0131, VLAN 304), prod-core-01-n02 (AST-0194, VLAN 305), and standby spare prod-core-01-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 2,
+      "scenario_id": "S02",
+      "incident_id": "INC-1202",
+      "incident_title": "Control Plane Heartbeat Jitter",
+      "incident_summary": "Automated health checks detected sporadic telemetry delays across distributed service endpoints during routine load.",
+      "true_fault_code": "F06",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-edge-07] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-edge-07 (Hall-B, row R15) reports continuous uptime of 296 days, 3 hours, 21 minutes since kernel boot ID 1751-1a43 running AlmaLinux-9.4-core on Linux 6.8.12-lts-hardened. Standard load averages sit at 0.96, 0.7, 0.58 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-edge-07] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 4.7 ms, p95 19.4 ms, and p99 48.9 ms at 13517 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 31 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-edge-07] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-21.38.4410 (build commit 044cad, change ticket CHG-45749) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-edge-07] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R15. Registered nodes include prod-edge-07-n01 (AST-0221, VLAN 388), prod-edge-07-n02 (AST-0272, VLAN 389), and standby spare prod-edge-07-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running AlmaLinux-9.4-core under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 3,
+      "scenario_id": "S03",
+      "incident_id": "INC-1203",
+      "incident_title": "Pipeline Throughput Dip Detected",
+      "incident_summary": "Aggregate request throughput dipped below the 99th-percentile baseline across an isolated production shard.",
+      "true_fault_code": "F11",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "NETWORK",
+        "Operation": "WRITE",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-02] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-02 (Hall-D, row R15) reports continuous uptime of 145 days, 21 hours, 39 minutes since kernel boot ID 10b8-200d running AlmaLinux-9.4-core on Linux 6.6.51-cloud-opt. Standard load averages sit at 0.62, 1.24, 1.02 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-02] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.9 ms, p95 22.1 ms, and p99 61.5 ms at 17904 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 85 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-02] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.20.1 and NIC package fw-23.02.1190 (build commit 026ff8, change ticket CHG-48457) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-02] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R15. Registered nodes include prod-core-02-n01 (AST-0334, VLAN 241), prod-core-02-n02 (AST-0398, VLAN 242), and standby spare prod-core-02-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running AlmaLinux-9.4-core under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 4,
+      "scenario_id": "S04",
+      "incident_id": "INC-1204",
+      "incident_title": "Service Timeout Threshold Breach",
+      "incident_summary": "Alertmanager triggered a severity-2 warning after consecutive client timeout counters crossed the rolling threshold.",
+      "true_fault_code": "F16",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "STORAGE",
+        "Operation": "WRITE",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-01] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-01 (Hall-C, row R08) reports continuous uptime of 55 days, 4 hours, 24 minutes since kernel boot ID 0617-22e6 running AlmaLinux-9.4-core on Linux 6.8.9-enterprise-rt. Standard load averages sit at 0.43, 0.75, 0.93 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Tuesday 02:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-01] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 7.2 ms, p95 23.9 ms, and p99 36.9 ms at 18010 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 39 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-01] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.18.2 and NIC package fw-22.41.0844 (build commit 076ccb, change ticket CHG-43119) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-C chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-01] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-C row R08. Registered nodes include prod-core-01-n01 (AST-0439, VLAN 387), prod-core-01-n02 (AST-0458, VLAN 388), and standby spare prod-core-01-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running AlmaLinux-9.4-core under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 5,
+      "scenario_id": "S05",
+      "incident_id": "INC-1205",
+      "incident_title": "Background Sync Drift Warning",
+      "incident_summary": "Periodic state reconciliation reported unexpected checksum lag between active and standby service replicas.",
+      "true_fault_code": "F10",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-edge-07] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-edge-07 (Hall-D, row R12) reports continuous uptime of 271 days, 8 hours, 28 minutes since kernel boot ID 2044-054a running Ubuntu-24.04.1-server on Linux 6.8.12-lts-hardened. Standard load averages sit at 1.49, 0.67, 0.76 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-edge-07] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 4.7 ms, p95 18.1 ms, and p99 45.9 ms at 11705 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 74 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-edge-07] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.20.1 and NIC package fw-22.39.1002 (build commit 025cb7, change ticket CHG-43749) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-edge-07] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R12. Registered nodes include prod-edge-07-n01 (AST-0510, VLAN 329), prod-edge-07-n02 (AST-0560, VLAN 330), and standby spare prod-edge-07-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Ubuntu-24.04.1-server under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 6,
+      "scenario_id": "S06",
+      "incident_id": "INC-1206",
+      "incident_title": "API Gateway 502 Burst Notice",
+      "incident_summary": "Edge proxy logs recorded a brief cluster of upstream bad-gateway responses without total outage.",
+      "true_fault_code": "F07",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "STORAGE",
+        "Operation": "WRITE",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-01] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-01 (Hall-B, row R15) reports continuous uptime of 228 days, 17 hours, 26 minutes since kernel boot ID 23f8-06fc running Ubuntu-24.04.1-server on Linux 6.8.9-enterprise-rt. Standard load averages sit at 0.89, 1.08, 1.16 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-01] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 4.5 ms, p95 18.9 ms, and p99 42.2 ms at 24250 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 84 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-01] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.20.1 and NIC package fw-21.38.4410 (build commit 094498, change ticket CHG-45818) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-01] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R15. Registered nodes include prod-core-01-n01 (AST-0621, VLAN 454), prod-core-01-n02 (AST-0668, VLAN 455), and standby spare prod-core-01-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Ubuntu-24.04.1-server under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 7,
+      "scenario_id": "S07",
+      "incident_id": "INC-1207",
+      "incident_title": "Worker Pool Backpressure Event",
+      "incident_summary": "Internal task dispatch queues registered sustained backpressure across multiple scheduled worker threads.",
+      "true_fault_code": "F15",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "STORAGE",
+        "Operation": "WRITE",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-02] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-02 (Hall-B, row R12) reports continuous uptime of 192 days, 23 hours, 23 minutes since kernel boot ID 15fe-0d54 running Rocky-9.4-cloud on Linux 6.6.51-cloud-opt. Standard load averages sit at 0.36, 1.49, 0.84 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Tuesday 02:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-02] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 5.5 ms, p95 20.5 ms, and p99 32.9 ms at 29698 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 77 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-02] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-23.02.1190 (build commit 0641c6, change ticket CHG-49869) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-02] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R12. Registered nodes include prod-core-02-n01 (AST-0724, VLAN 439), prod-core-02-n02 (AST-0773, VLAN 440), and standby spare prod-core-02-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 8,
+      "scenario_id": "S08",
+      "incident_id": "INC-1208",
+      "incident_title": "Replica Telemetry Stall Alert",
+      "incident_summary": "Stream ingestion monitors noticed stalled progress markers on an internal diagnostic telemetry channel.",
+      "true_fault_code": "F03",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "NETWORK",
+        "Operation": "WRITE",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-01] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-01 (Hall-C, row R15) reports continuous uptime of 57 days, 13 hours, 16 minutes since kernel boot ID 2076-1a90 running Rocky-9.4-cloud on Linux 6.8.9-enterprise-rt. Standard load averages sit at 1.34, 0.6, 0.51 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-01] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 6.7 ms, p95 19.6 ms, and p99 58.4 ms at 21755 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 65 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-01] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.17.9 and NIC package fw-21.38.4410 (build commit 084750, change ticket CHG-43844) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-C chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-01] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-C row R15. Registered nodes include prod-core-01-n01 (AST-0827, VLAN 403), prod-core-01-n02 (AST-0868, VLAN 404), and standby spare prod-core-01-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 9,
+      "scenario_id": "S09",
+      "incident_id": "INC-1209",
+      "incident_title": "Transient Queue Saturation Alert",
+      "incident_summary": "Monitoring flagged elevated request queuing on a core production worker pool with intermittent retry spikes.",
+      "true_fault_code": "F14",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-vault-11] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-vault-11 (Hall-C, row R04) reports continuous uptime of 121 days, 22 hours, 18 minutes since kernel boot ID 1b34-0e78 running Ubuntu-24.04.1-server on Linux 6.6.51-cloud-opt. Standard load averages sit at 0.77, 1.35, 1.28 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-vault-11] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.0 ms, p95 22.3 ms, and p99 44.3 ms at 25759 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 16 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-vault-11] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.17.9 and NIC package fw-22.39.1002 (build commit 048f95, change ticket CHG-42482) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-C chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-vault-11] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-C row R04. Registered nodes include prod-vault-11-n01 (AST-0941, VLAN 373), prod-vault-11-n02 (AST-0970, VLAN 374), and standby spare prod-vault-11-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Ubuntu-24.04.1-server under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 10,
+      "scenario_id": "S10",
+      "incident_id": "INC-1210",
+      "incident_title": "Control Plane Heartbeat Jitter",
+      "incident_summary": "Automated health checks detected sporadic telemetry delays across distributed service endpoints during routine load.",
+      "true_fault_code": "F13",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-grid-09] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-grid-09 (Hall-A, row R22) reports continuous uptime of 50 days, 11 hours, 46 minutes since kernel boot ID 1a29-21dc running Rocky-9.4-cloud on Linux 6.6.44-prod-generic. Standard load averages sit at 1.77, 1.35, 1.34 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Thursday 04:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-grid-09] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 5.6 ms, p95 18.8 ms, and p99 52.9 ms at 11418 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 45 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-grid-09] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.17.9 and NIC package fw-22.39.1002 (build commit 0599b6, change ticket CHG-49257) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-A chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-grid-09] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-A row R22. Registered nodes include prod-grid-09-n01 (AST-1017, VLAN 294), prod-grid-09-n02 (AST-1096, VLAN 295), and standby spare prod-grid-09-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 11,
+      "scenario_id": "S11",
+      "incident_id": "INC-1211",
+      "incident_title": "Pipeline Throughput Dip Detected",
+      "incident_summary": "Aggregate request throughput dipped below the 99th-percentile baseline across an isolated production shard.",
+      "true_fault_code": "F02",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-02] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-02 (Hall-A, row R04) reports continuous uptime of 138 days, 23 hours, 39 minutes since kernel boot ID 0db8-1f57 running Rocky-9.4-cloud on Linux 6.8.9-enterprise-rt. Standard load averages sit at 1.82, 0.86, 0.6 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-02] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.5 ms, p95 28.4 ms, and p99 58.2 ms at 25117 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 68 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-02] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.17.9 and NIC package fw-22.39.1002 (build commit 0a0b2d, change ticket CHG-40241) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-A chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-02] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-A row R04. Registered nodes include prod-core-02-n01 (AST-1146, VLAN 314), prod-core-02-n02 (AST-1199, VLAN 315), and standby spare prod-core-02-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 12,
+      "scenario_id": "S12",
+      "incident_id": "INC-1212",
+      "incident_title": "Service Timeout Threshold Breach",
+      "incident_summary": "Alertmanager triggered a severity-2 warning after consecutive client timeout counters crossed the rolling threshold.",
+      "true_fault_code": "F04",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "NETWORK",
+        "Operation": "WRITE",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-02] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-02 (Hall-B, row R15) reports continuous uptime of 294 days, 15 hours, 53 minutes since kernel boot ID 1f09-09c1 running Rocky-9.4-cloud on Linux 6.8.12-lts-hardened. Standard load averages sit at 1.51, 0.65, 0.63 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Thursday 04:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-02] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 5.6 ms, p95 20.4 ms, and p99 37.2 ms at 27931 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 29 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-02] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.18.2 and NIC package fw-23.02.1190 (build commit 0716ad, change ticket CHG-46097) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-02] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R15. Registered nodes include prod-core-02-n01 (AST-1217, VLAN 373), prod-core-02-n02 (AST-1272, VLAN 374), and standby spare prod-core-02-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 13,
+      "scenario_id": "S13",
+      "incident_id": "INC-1213",
+      "incident_title": "Background Sync Drift Warning",
+      "incident_summary": "Periodic state reconciliation reported unexpected checksum lag between active and standby service replicas.",
+      "true_fault_code": "F12",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "NETWORK",
+        "Operation": "WRITE",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-mesh-04] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-mesh-04 (Hall-A, row R22) reports continuous uptime of 115 days, 13 hours, 38 minutes since kernel boot ID 04a4-16f1 running Debian-12.7-minimal on Linux 6.6.44-prod-generic. Standard load averages sit at 1.03, 1.47, 0.49 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Tuesday 02:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-mesh-04] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 7.7 ms, p95 28.1 ms, and p99 34.0 ms at 20302 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 26 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-mesh-04] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.18.2 and NIC package fw-23.02.1190 (build commit 08a8e8, change ticket CHG-44218) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-A chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-mesh-04] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-A row R22. Registered nodes include prod-mesh-04-n01 (AST-1346, VLAN 445), prod-mesh-04-n02 (AST-1352, VLAN 446), and standby spare prod-mesh-04-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Debian-12.7-minimal under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 14,
+      "scenario_id": "S14",
+      "incident_id": "INC-1214",
+      "incident_title": "API Gateway 502 Burst Notice",
+      "incident_summary": "Edge proxy logs recorded a brief cluster of upstream bad-gateway responses without total outage.",
+      "true_fault_code": "F09",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-edge-07] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-edge-07 (Hall-B, row R12) reports continuous uptime of 258 days, 20 hours, 27 minutes since kernel boot ID 085b-2546 running AlmaLinux-9.4-core on Linux 6.8.12-lts-hardened. Standard load averages sit at 0.76, 0.67, 0.81 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-edge-07] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 4.9 ms, p95 27.8 ms, and p99 32.3 ms at 19256 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 75 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-edge-07] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-23.02.1190 (build commit 041239, change ticket CHG-46844) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-edge-07] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R12. Registered nodes include prod-edge-07-n01 (AST-1419, VLAN 394), prod-edge-07-n02 (AST-1485, VLAN 395), and standby spare prod-edge-07-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running AlmaLinux-9.4-core under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 15,
+      "scenario_id": "S15",
+      "incident_id": "INC-1215",
+      "incident_title": "Worker Pool Backpressure Event",
+      "incident_summary": "Internal task dispatch queues registered sustained backpressure across multiple scheduled worker threads.",
+      "true_fault_code": "F08",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "STORAGE",
+        "Operation": "WRITE",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-edge-07] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-edge-07 (Hall-D, row R12) reports continuous uptime of 118 days, 7 hours, 55 minutes since kernel boot ID 043c-1d63 running Rocky-9.4-cloud on Linux 6.6.44-prod-generic. Standard load averages sit at 0.48, 0.9, 0.45 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-edge-07] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.8 ms, p95 17.9 ms, and p99 58.9 ms at 23518 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 23 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-edge-07] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-22.39.1002 (build commit 07f6d6, change ticket CHG-45788) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-edge-07] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R12. Registered nodes include prod-edge-07-n01 (AST-1525, VLAN 266), prod-edge-07-n02 (AST-1552, VLAN 267), and standby spare prod-edge-07-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 16,
+      "scenario_id": "S16",
+      "incident_id": "INC-1216",
+      "incident_title": "Replica Telemetry Stall Alert",
+      "incident_summary": "Stream ingestion monitors noticed stalled progress markers on an internal diagnostic telemetry channel.",
+      "true_fault_code": "F05",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-mesh-04] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-mesh-04 (Hall-A, row R08) reports continuous uptime of 258 days, 7 hours, 32 minutes since kernel boot ID 1c63-12aa running Rocky-9.4-cloud on Linux 6.8.12-lts-hardened. Standard load averages sit at 0.75, 0.95, 0.45 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Thursday 04:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-mesh-04] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 4.2 ms, p95 14.3 ms, and p99 47.5 ms at 20828 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 73 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-mesh-04] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.17.9 and NIC package fw-21.38.4410 (build commit 0859d1, change ticket CHG-45170) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-A chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-mesh-04] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-A row R08. Registered nodes include prod-mesh-04-n01 (AST-1639, VLAN 259), prod-mesh-04-n02 (AST-1694, VLAN 260), and standby spare prod-mesh-04-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 17,
+      "scenario_id": "S17",
+      "incident_id": "INC-1217",
+      "incident_title": "Transient Queue Saturation Alert",
+      "incident_summary": "Monitoring flagged elevated request queuing on a core production worker pool with intermittent retry spikes.",
+      "true_fault_code": "F16",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "STORAGE",
+        "Operation": "WRITE",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-vault-11] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-vault-11 (Hall-B, row R08) reports continuous uptime of 97 days, 18 hours, 56 minutes since kernel boot ID 0ffd-0d1c running Rocky-9.4-cloud on Linux 6.6.51-cloud-opt. Standard load averages sit at 1.43, 1.32, 1.03 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-vault-11] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.4 ms, p95 18.5 ms, and p99 52.0 ms at 27542 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 77 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-vault-11] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.20.1 and NIC package fw-22.41.0844 (build commit 02a5e5, change ticket CHG-40115) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-vault-11] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R08. Registered nodes include prod-vault-11-n01 (AST-1735, VLAN 332), prod-vault-11-n02 (AST-1783, VLAN 333), and standby spare prod-vault-11-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 18,
+      "scenario_id": "S18",
+      "incident_id": "INC-1218",
+      "incident_title": "Control Plane Heartbeat Jitter",
+      "incident_summary": "Automated health checks detected sporadic telemetry delays across distributed service endpoints during routine load.",
+      "true_fault_code": "F07",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "STORAGE",
+        "Operation": "WRITE",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-02] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-02 (Hall-B, row R19) reports continuous uptime of 43 days, 9 hours, 36 minutes since kernel boot ID 25c2-0b8d running Rocky-9.4-cloud on Linux 6.8.9-enterprise-rt. Standard load averages sit at 1.52, 0.43, 0.82 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Tuesday 02:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-02] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 7.1 ms, p95 27.5 ms, and p99 48.0 ms at 26836 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 12 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-02] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-22.41.0844 (build commit 033a10, change ticket CHG-46678) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-02] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R19. Registered nodes include prod-core-02-n01 (AST-1844, VLAN 321), prod-core-02-n02 (AST-1884, VLAN 322), and standby spare prod-core-02-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 19,
+      "scenario_id": "S19",
+      "incident_id": "INC-1219",
+      "incident_title": "Pipeline Throughput Dip Detected",
+      "incident_summary": "Aggregate request throughput dipped below the 99th-percentile baseline across an isolated production shard.",
+      "true_fault_code": "F12",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "NETWORK",
+        "Operation": "WRITE",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-edge-07] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-edge-07 (Hall-D, row R12) reports continuous uptime of 206 days, 2 hours, 42 minutes since kernel boot ID 1dbf-165a running Ubuntu-24.04.1-server on Linux 6.8.9-enterprise-rt. Standard load averages sit at 0.87, 0.56, 1.31 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-edge-07] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 6.9 ms, p95 14.5 ms, and p99 46.7 ms at 24408 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 62 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-edge-07] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.20.1 and NIC package fw-23.02.1190 (build commit 0b433d, change ticket CHG-46097) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-edge-07] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R12. Registered nodes include prod-edge-07-n01 (AST-1940, VLAN 322), prod-edge-07-n02 (AST-1985, VLAN 323), and standby spare prod-edge-07-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Ubuntu-24.04.1-server under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 20,
+      "scenario_id": "S20",
+      "incident_id": "INC-1220",
+      "incident_title": "Service Timeout Threshold Breach",
+      "incident_summary": "Alertmanager triggered a severity-2 warning after consecutive client timeout counters crossed the rolling threshold.",
+      "true_fault_code": "F14",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-vault-11] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-vault-11 (Hall-B, row R22) reports continuous uptime of 56 days, 21 hours, 28 minutes since kernel boot ID 06a8-2022 running Rocky-9.4-cloud on Linux 6.8.9-enterprise-rt. Standard load averages sit at 0.96, 0.71, 0.68 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-vault-11] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 4.9 ms, p95 27.5 ms, and p99 50.1 ms at 29638 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 63 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-vault-11] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-23.02.1190 (build commit 0c5476, change ticket CHG-42325) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-vault-11] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R22. Registered nodes include prod-vault-11-n01 (AST-2029, VLAN 263), prod-vault-11-n02 (AST-2063, VLAN 264), and standby spare prod-vault-11-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 21,
+      "scenario_id": "S21",
+      "incident_id": "INC-1221",
+      "incident_title": "Background Sync Drift Warning",
+      "incident_summary": "Periodic state reconciliation reported unexpected checksum lag between active and standby service replicas.",
+      "true_fault_code": "F13",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-02] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-02 (Hall-D, row R15) reports continuous uptime of 58 days, 23 hours, 52 minutes since kernel boot ID 0760-247d running AlmaLinux-9.4-core on Linux 6.8.9-enterprise-rt. Standard load averages sit at 0.76, 1.35, 1.3 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-02] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 4.6 ms, p95 25.0 ms, and p99 59.1 ms at 29783 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 67 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-02] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.18.2 and NIC package fw-21.38.4410 (build commit 03bb35, change ticket CHG-46863) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-02] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R15. Registered nodes include prod-core-02-n01 (AST-2123, VLAN 486), prod-core-02-n02 (AST-2179, VLAN 487), and standby spare prod-core-02-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running AlmaLinux-9.4-core under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 22,
+      "scenario_id": "S22",
+      "incident_id": "INC-1222",
+      "incident_title": "API Gateway 502 Burst Notice",
+      "incident_summary": "Edge proxy logs recorded a brief cluster of upstream bad-gateway responses without total outage.",
+      "true_fault_code": "F06",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-02] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-02 (Hall-D, row R12) reports continuous uptime of 116 days, 21 hours, 53 minutes since kernel boot ID 1c31-1910 running Debian-12.7-minimal on Linux 6.6.51-cloud-opt. Standard load averages sit at 0.8, 1.24, 0.52 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Thursday 04:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-02] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 6.0 ms, p95 16.3 ms, and p99 53.8 ms at 24747 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 56 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-02] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.20.1 and NIC package fw-21.38.4410 (build commit 0c05a5, change ticket CHG-41009) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-02] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R12. Registered nodes include prod-core-02-n01 (AST-2234, VLAN 324), prod-core-02-n02 (AST-2282, VLAN 325), and standby spare prod-core-02-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Debian-12.7-minimal under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 23,
+      "scenario_id": "S23",
+      "incident_id": "INC-1223",
+      "incident_title": "Worker Pool Backpressure Event",
+      "incident_summary": "Internal task dispatch queues registered sustained backpressure across multiple scheduled worker threads.",
+      "true_fault_code": "F15",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "STORAGE",
+        "Operation": "WRITE",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-vault-11] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-vault-11 (Hall-D, row R22) reports continuous uptime of 90 days, 17 hours, 25 minutes since kernel boot ID 214c-0fdb running Rocky-9.4-cloud on Linux 6.8.12-lts-hardened. Standard load averages sit at 0.41, 1.45, 1.5 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Tuesday 02:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-vault-11] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 6.1 ms, p95 23.9 ms, and p99 49.0 ms at 15812 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 67 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-vault-11] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.17.9 and NIC package fw-23.02.1190 (build commit 0ed450, change ticket CHG-45008) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-vault-11] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R22. Registered nodes include prod-vault-11-n01 (AST-2310, VLAN 402), prod-vault-11-n02 (AST-2352, VLAN 403), and standby spare prod-vault-11-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 24,
+      "scenario_id": "S24",
+      "incident_id": "INC-1224",
+      "incident_title": "Replica Telemetry Stall Alert",
+      "incident_summary": "Stream ingestion monitors noticed stalled progress markers on an internal diagnostic telemetry channel.",
+      "true_fault_code": "F05",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-grid-09] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-grid-09 (Hall-D, row R19) reports continuous uptime of 173 days, 13 hours, 55 minutes since kernel boot ID 11e5-094e running Rocky-9.4-cloud on Linux 6.6.44-prod-generic. Standard load averages sit at 0.51, 1.11, 0.88 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-grid-09] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 7.5 ms, p95 22.5 ms, and p99 55.3 ms at 28207 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 21 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-grid-09] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.20.1 and NIC package fw-22.39.1002 (build commit 05e7f0, change ticket CHG-41190) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-grid-09] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R19. Registered nodes include prod-grid-09-n01 (AST-2421, VLAN 436), prod-grid-09-n02 (AST-2495, VLAN 437), and standby spare prod-grid-09-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 25,
+      "scenario_id": "S25",
+      "incident_id": "INC-1225",
+      "incident_title": "Transient Queue Saturation Alert",
+      "incident_summary": "Monitoring flagged elevated request queuing on a core production worker pool with intermittent retry spikes.",
+      "true_fault_code": "F09",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-01] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-01 (Hall-B, row R15) reports continuous uptime of 111 days, 4 hours, 18 minutes since kernel boot ID 0ba8-1ba2 running Rocky-9.4-cloud on Linux 6.6.51-cloud-opt. Standard load averages sit at 0.36, 0.89, 1.36 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Tuesday 02:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-01] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 4.4 ms, p95 27.9 ms, and p99 38.9 ms at 14357 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 48 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-01] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-23.02.1190 (build commit 0a8864, change ticket CHG-42940) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-01] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R15. Registered nodes include prod-core-01-n01 (AST-2528, VLAN 446), prod-core-01-n02 (AST-2583, VLAN 447), and standby spare prod-core-01-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 26,
+      "scenario_id": "S26",
+      "incident_id": "INC-1226",
+      "incident_title": "Control Plane Heartbeat Jitter",
+      "incident_summary": "Automated health checks detected sporadic telemetry delays across distributed service endpoints during routine load.",
+      "true_fault_code": "F08",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "STORAGE",
+        "Operation": "WRITE",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-edge-07] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-edge-07 (Hall-C, row R22) reports continuous uptime of 256 days, 15 hours, 46 minutes since kernel boot ID 1e29-1d8f running Rocky-9.4-cloud on Linux 6.8.9-enterprise-rt. Standard load averages sit at 1.83, 0.49, 1.15 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-edge-07] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 5.0 ms, p95 15.1 ms, and p99 55.1 ms at 28504 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 15 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-edge-07] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.17.9 and NIC package fw-23.02.1190 (build commit 035996, change ticket CHG-43230) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-C chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-edge-07] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-C row R22. Registered nodes include prod-edge-07-n01 (AST-2622, VLAN 255), prod-edge-07-n02 (AST-2678, VLAN 256), and standby spare prod-edge-07-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 27,
+      "scenario_id": "S27",
+      "incident_id": "INC-1227",
+      "incident_title": "Pipeline Throughput Dip Detected",
+      "incident_summary": "Aggregate request throughput dipped below the 99th-percentile baseline across an isolated production shard.",
+      "true_fault_code": "F03",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "NETWORK",
+        "Operation": "WRITE",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-mesh-04] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-mesh-04 (Hall-D, row R08) reports continuous uptime of 138 days, 21 hours, 28 minutes since kernel boot ID 0ded-1c3c running AlmaLinux-9.4-core on Linux 6.6.44-prod-generic. Standard load averages sit at 1.52, 1.42, 0.64 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Thursday 04:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-mesh-04] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 7.3 ms, p95 15.9 ms, and p99 42.1 ms at 17393 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 32 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-mesh-04] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.18.2 and NIC package fw-23.02.1190 (build commit 084fd1, change ticket CHG-44466) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-mesh-04] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R08. Registered nodes include prod-mesh-04-n01 (AST-2724, VLAN 488), prod-mesh-04-n02 (AST-2751, VLAN 489), and standby spare prod-mesh-04-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running AlmaLinux-9.4-core under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 28,
+      "scenario_id": "S28",
+      "incident_id": "INC-1228",
+      "incident_title": "Service Timeout Threshold Breach",
+      "incident_summary": "Alertmanager triggered a severity-2 warning after consecutive client timeout counters crossed the rolling threshold.",
+      "true_fault_code": "F04",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "NETWORK",
+        "Operation": "WRITE",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-01] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-01 (Hall-B, row R19) reports continuous uptime of 48 days, 13 hours, 10 minutes since kernel boot ID 0727-1df5 running Debian-12.7-minimal on Linux 6.6.44-prod-generic. Standard load averages sit at 0.48, 0.96, 0.53 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Tuesday 02:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-01] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.0 ms, p95 27.0 ms, and p99 32.3 ms at 15283 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 30 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-01] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-21.38.4410 (build commit 02dbe7, change ticket CHG-47279) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-01] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R19. Registered nodes include prod-core-01-n01 (AST-2826, VLAN 392), prod-core-01-n02 (AST-2851, VLAN 393), and standby spare prod-core-01-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Debian-12.7-minimal under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 29,
+      "scenario_id": "S29",
+      "incident_id": "INC-1229",
+      "incident_title": "Background Sync Drift Warning",
+      "incident_summary": "Periodic state reconciliation reported unexpected checksum lag between active and standby service replicas.",
+      "true_fault_code": "F02",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-grid-09] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-grid-09 (Hall-A, row R04) reports continuous uptime of 217 days, 8 hours, 40 minutes since kernel boot ID 2113-1d4b running AlmaLinux-9.4-core on Linux 6.6.51-cloud-opt. Standard load averages sit at 0.96, 1.17, 1.34 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Thursday 04:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-grid-09] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 5.2 ms, p95 19.6 ms, and p99 54.6 ms at 28520 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 25 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-grid-09] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.17.9 and NIC package fw-22.41.0844 (build commit 08370a, change ticket CHG-45202) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-A chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-grid-09] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-A row R04. Registered nodes include prod-grid-09-n01 (AST-2924, VLAN 310), prod-grid-09-n02 (AST-2973, VLAN 311), and standby spare prod-grid-09-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running AlmaLinux-9.4-core under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 30,
+      "scenario_id": "S30",
+      "incident_id": "INC-1230",
+      "incident_title": "API Gateway 502 Burst Notice",
+      "incident_summary": "Edge proxy logs recorded a brief cluster of upstream bad-gateway responses without total outage.",
+      "true_fault_code": "F10",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-grid-09] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-grid-09 (Hall-D, row R19) reports continuous uptime of 207 days, 14 hours, 37 minutes since kernel boot ID 1ebf-0e2d running AlmaLinux-9.4-core on Linux 6.6.51-cloud-opt. Standard load averages sit at 1.05, 0.44, 0.57 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Tuesday 02:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-grid-09] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 4.4 ms, p95 16.6 ms, and p99 49.5 ms at 24154 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 17 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-grid-09] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-21.38.4410 (build commit 067e32, change ticket CHG-42271) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-grid-09] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R19. Registered nodes include prod-grid-09-n01 (AST-3024, VLAN 245), prod-grid-09-n02 (AST-3063, VLAN 246), and standby spare prod-grid-09-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running AlmaLinux-9.4-core under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 31,
+      "scenario_id": "S31",
+      "incident_id": "INC-1231",
+      "incident_title": "Worker Pool Backpressure Event",
+      "incident_summary": "Internal task dispatch queues registered sustained backpressure across multiple scheduled worker threads.",
+      "true_fault_code": "F11",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "NETWORK",
+        "Operation": "WRITE",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-01] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-01 (Hall-C, row R22) reports continuous uptime of 63 days, 20 hours, 50 minutes since kernel boot ID 0619-1a79 running Rocky-9.4-cloud on Linux 6.8.9-enterprise-rt. Standard load averages sit at 1.32, 0.9, 0.84 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Thursday 04:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-01] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.0 ms, p95 24.2 ms, and p99 48.1 ms at 15980 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 18 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-01] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.20.1 and NIC package fw-22.39.1002 (build commit 091160, change ticket CHG-45675) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-C chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-01] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-C row R22. Registered nodes include prod-core-01-n01 (AST-3131, VLAN 376), prod-core-01-n02 (AST-3187, VLAN 377), and standby spare prod-core-01-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 32,
+      "scenario_id": "S32",
+      "incident_id": "INC-1232",
+      "incident_title": "Replica Telemetry Stall Alert",
+      "incident_summary": "Stream ingestion monitors noticed stalled progress markers on an internal diagnostic telemetry channel.",
+      "true_fault_code": "F01",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-02] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-02 (Hall-D, row R15) reports continuous uptime of 87 days, 18 hours, 24 minutes since kernel boot ID 1147-0cfe running Debian-12.7-minimal on Linux 6.8.9-enterprise-rt. Standard load averages sit at 1.6, 1.38, 1.21 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-02] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.3 ms, p95 23.1 ms, and p99 46.2 ms at 25200 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 53 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-02] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.18.2 and NIC package fw-21.38.4410 (build commit 067e71, change ticket CHG-44601) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-02] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R15. Registered nodes include prod-core-02-n01 (AST-3238, VLAN 374), prod-core-02-n02 (AST-3295, VLAN 375), and standby spare prod-core-02-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Debian-12.7-minimal under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 33,
+      "scenario_id": "S33",
+      "incident_id": "INC-1233",
+      "incident_title": "Transient Queue Saturation Alert",
+      "incident_summary": "Monitoring flagged elevated request queuing on a core production worker pool with intermittent retry spikes.",
+      "true_fault_code": "F03",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "NETWORK",
+        "Operation": "WRITE",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-01] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-01 (Hall-B, row R19) reports continuous uptime of 76 days, 9 hours, 55 minutes since kernel boot ID 07ed-0a79 running Debian-12.7-minimal on Linux 6.6.44-prod-generic. Standard load averages sit at 1.77, 1.17, 1.24 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-01] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 6.9 ms, p95 22.6 ms, and p99 43.1 ms at 18713 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 19 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-01] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-22.41.0844 (build commit 051b09, change ticket CHG-48684) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-01] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R19. Registered nodes include prod-core-01-n01 (AST-3312, VLAN 259), prod-core-01-n02 (AST-3361, VLAN 260), and standby spare prod-core-01-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Debian-12.7-minimal under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 34,
+      "scenario_id": "S34",
+      "incident_id": "INC-1234",
+      "incident_title": "Control Plane Heartbeat Jitter",
+      "incident_summary": "Automated health checks detected sporadic telemetry delays across distributed service endpoints during routine load.",
+      "true_fault_code": "F10",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-core-02] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-core-02 (Hall-C, row R15) reports continuous uptime of 180 days, 1 hours, 38 minutes since kernel boot ID 1e81-1141 running Debian-12.7-minimal on Linux 6.8.12-lts-hardened. Standard load averages sit at 1.19, 1.1, 1.31 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-core-02] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.0 ms, p95 22.2 ms, and p99 36.6 ms at 13438 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 66 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-core-02] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.20.1 and NIC package fw-23.02.1190 (build commit 01e613, change ticket CHG-41852) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-C chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-core-02] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-C row R15. Registered nodes include prod-core-02-n01 (AST-3443, VLAN 483), prod-core-02-n02 (AST-3490, VLAN 484), and standby spare prod-core-02-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Debian-12.7-minimal under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 35,
+      "scenario_id": "S35",
+      "incident_id": "INC-1235",
+      "incident_title": "Pipeline Throughput Dip Detected",
+      "incident_summary": "Aggregate request throughput dipped below the 99th-percentile baseline across an isolated production shard.",
+      "true_fault_code": "F02",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-grid-09] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-grid-09 (Hall-A, row R12) reports continuous uptime of 278 days, 18 hours, 39 minutes since kernel boot ID 03fe-1ab3 running AlmaLinux-9.4-core on Linux 6.6.51-cloud-opt. Standard load averages sit at 1.65, 1.26, 1.19 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-grid-09] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 8.4 ms, p95 17.7 ms, and p99 44.9 ms at 16754 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 56 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-grid-09] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-21.38.4410 (build commit 01c63b, change ticket CHG-48688) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-A chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-grid-09] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-A row R12. Registered nodes include prod-grid-09-n01 (AST-3535, VLAN 303), prod-grid-09-n02 (AST-3588, VLAN 304), and standby spare prod-grid-09-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running AlmaLinux-9.4-core under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 36,
+      "scenario_id": "S36",
+      "incident_id": "INC-1236",
+      "incident_title": "Service Timeout Threshold Breach",
+      "incident_summary": "Alertmanager triggered a severity-2 warning after consecutive client timeout counters crossed the rolling threshold.",
+      "true_fault_code": "F13",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-grid-09] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-grid-09 (Hall-B, row R12) reports continuous uptime of 281 days, 15 hours, 19 minutes since kernel boot ID 0fa2-1e02 running Ubuntu-24.04.1-server on Linux 6.6.44-prod-generic. Standard load averages sit at 1.1, 1.44, 1.21 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Thursday 04:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-grid-09] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 9.8 ms, p95 23.1 ms, and p99 54.6 ms at 14421 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 63 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-grid-09] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.18.2 and NIC package fw-23.02.1190 (build commit 0d4629, change ticket CHG-49913) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-B chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-grid-09] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-B row R12. Registered nodes include prod-grid-09-n01 (AST-3647, VLAN 414), prod-grid-09-n02 (AST-3680, VLAN 415), and standby spare prod-grid-09-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Ubuntu-24.04.1-server under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 37,
+      "scenario_id": "S37",
+      "incident_id": "INC-1237",
+      "incident_title": "Background Sync Drift Warning",
+      "incident_summary": "Periodic state reconciliation reported unexpected checksum lag between active and standby service replicas.",
+      "true_fault_code": "F14",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-mesh-04] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-mesh-04 (Hall-A, row R19) reports continuous uptime of 180 days, 15 hours, 29 minutes since kernel boot ID 0aef-1ed8 running AlmaLinux-9.4-core on Linux 6.8.12-lts-hardened. Standard load averages sit at 1.16, 1.21, 0.48 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-mesh-04] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 6.3 ms, p95 26.9 ms, and p99 54.8 ms at 20615 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 63 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-mesh-04] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.19.0-rc3 and NIC package fw-21.38.4410 (build commit 069c40, change ticket CHG-46781) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-A chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-mesh-04] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-A row R19. Registered nodes include prod-mesh-04-n01 (AST-3740, VLAN 340), prod-mesh-04-n02 (AST-3763, VLAN 341), and standby spare prod-mesh-04-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running AlmaLinux-9.4-core under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 38,
+      "scenario_id": "S38",
+      "incident_id": "INC-1238",
+      "incident_title": "API Gateway 502 Burst Notice",
+      "incident_summary": "Edge proxy logs recorded a brief cluster of upstream bad-gateway responses without total outage.",
+      "true_fault_code": "F06",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "WEST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-edge-07] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-edge-07 (Hall-D, row R22) reports continuous uptime of 245 days, 13 hours, 33 minutes since kernel boot ID 0992-0aab running Rocky-9.4-cloud on Linux 6.8.12-lts-hardened. Standard load averages sit at 0.94, 1.43, 0.9 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Sunday 03:00 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-edge-07] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 5.1 ms, p95 18.4 ms, and p99 45.0 ms at 15672 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 31 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-edge-07] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.18.2 and NIC package fw-22.39.1002 (build commit 048b1c, change ticket CHG-40493) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-edge-07] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R22. Registered nodes include prod-edge-07-n01 (AST-3840, VLAN 242), prod-edge-07-n02 (AST-3886, VLAN 243), and standby spare prod-edge-07-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 39,
+      "scenario_id": "S39",
+      "incident_id": "INC-1239",
+      "incident_title": "Worker Pool Backpressure Event",
+      "incident_summary": "Internal task dispatch queues registered sustained backpressure across multiple scheduled worker threads.",
+      "true_fault_code": "F05",
+      "true_attributes": {
+        "Subsystem": "ALPHA",
+        "Layer": "STORAGE",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-mesh-04] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-mesh-04 (Hall-D, row R22) reports continuous uptime of 193 days, 3 hours, 35 minutes since kernel boot ID 1930-1b1b running Rocky-9.4-cloud on Linux 6.6.44-prod-generic. Standard load averages sit at 0.52, 1.38, 1.09 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Saturday 01:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-mesh-04] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 4.8 ms, p95 26.3 ms, and p99 51.7 ms at 23192 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 85 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-mesh-04] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.20.1 and NIC package fw-23.02.1190 (build commit 081c16, change ticket CHG-47957) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-mesh-04] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R22. Registered nodes include prod-mesh-04-n01 (AST-3946, VLAN 358), prod-mesh-04-n02 (AST-3956, VLAN 359), and standby spare prod-mesh-04-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    },
+    {
+      "scenario_index": 40,
+      "scenario_id": "S40",
+      "incident_id": "INC-1240",
+      "incident_title": "Replica Telemetry Stall Alert",
+      "incident_summary": "Stream ingestion monitors noticed stalled progress markers on an internal diagnostic telemetry channel.",
+      "true_fault_code": "F09",
+      "true_attributes": {
+        "Subsystem": "BETA",
+        "Layer": "NETWORK",
+        "Operation": "READ",
+        "Region": "EAST"
+      },
+      "initial_hypothesis_count": 16,
+      "initial_entropy_bits": 4.0,
+      "junk_telemetry": {
+        "T7": "[ARCHIVE UPTIME BANNER — prod-mesh-04] Fleet banner snapshot collected for routine audit trail only; does not reflect active fault attribution. Host group prod-mesh-04 (Hall-D, row R22) reports continuous uptime of 52 days, 12 hours, 48 minutes since kernel boot ID 1820-1a46 running Rocky-9.4-cloud on Linux 6.8.9-enterprise-rt. Standard load averages sit at 0.46, 1.58, 0.9 across both ALPHA and BETA pools in EAST and WEST zones. Scheduled non-disruptive OS security sweep remains queued for Tuesday 02:30 UTC with zero open hardware chassis alarms.",
+        "T8": "[HISTORICAL 7-DAY LATENCY SUMMARY — prod-mesh-04] Rolling weekly baseline aggregated over the prior seven completed calendar days prior to the current incident window. Combined NETWORK and STORAGE baselines recorded median latency 5.9 ms, p95 14.6 ms, and p99 58.4 ms at 17939 average requests per second across balanced READ and WRITE workloads. Archival background error budget burn stayed nominal at 72 parts per million, well inside quarterly SLO guardrails. Regional capacity utilization averaged 61.4% in EAST and 59.8% in WEST with normal seasonal diurnal traffic cycles.",
+        "T9": "[NODE FIRMWARE CHANGELOG — prod-mesh-04] Static release ledger covering baseline system firmware deployed fleet-wide before this quarter. Active BIOS revision v4.18.2 and NIC package fw-23.02.1190 (build commit 076e7b, change ticket CHG-42322) introduced power-capping telemetry fixes, fan-curve smoothing for Hall-D chassis trays, and updated PCIe link-training timers for mixed NETWORK and STORAGE controllers. Release notes confirm full compatibility across ALPHA and BETA node templates as well as READ and WRITE microcode paths. No emergency rollback advisories apply.",
+        "T10": "[CLUSTER HOSTNAME INVENTORY — prod-mesh-04] Static CMDB asset export listing provisioned bare-metal hostnames and rack coordinates in Hall-D row R22. Registered nodes include prod-mesh-04-n01 (AST-4043, VLAN 464), prod-mesh-04-n02 (AST-4059, VLAN 465), and standby spare prod-mesh-04-n03 assigned symmetrically across EAST and WEST availability domains. Inventory metadata tags cover both ALPHA and BETA service tiers running Rocky-9.4-cloud under standard automated configuration management. Asset tags are updated nightly by procurement scripts and carry no live fault state."
+      }
+    }
+  ]
+}
